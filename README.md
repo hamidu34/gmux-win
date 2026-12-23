@@ -1,0 +1,181 @@
+# gmux-win
+
+Run the built-in screen of a **MacBookPro16,1** (16-inch, 2019, T2) on its Intel GPU in Windows,
+while the AMD GPU stays there for games.
+
+It is a small EFI loader that you pick in Apple's Option boot menu. It makes the Intel GPU visible,
+gives it the screen, and starts Windows. No kernel driver, no Windows test mode, no OpenCore. Nothing
+is changed for good: a normal start is on AMD as before.
+
+> **Experimental.** It has run on one Mac only. The screen can stay black, and you do this at your own
+> risk. Have a backup. How to get back is under [If the screen stays black](#if-the-screen-stays-black).
+
+## What works
+
+| On a start on Intel | State |
+|---|---|
+| Built-in screen at 3072x1920, 60 Hz | Works |
+| Video, scrolling, a game that runs on AMD | Works |
+| Brightness keys | Work, with `panelwatch.exe` |
+| Sleep and wake | Works; one sleep of about a minute was tried |
+| AMD GPU goes to sleep by itself when nothing uses it | Works |
+| Long sleep, closing the lid | Not tested |
+| **Hibernation** | **Not tested; avoid it, see below** |
+| External screens (they are wired to AMD) | Not tested |
+| Longer battery life | Not shown: at rest a start on Intel used about as much as a start on AMD |
+| Changing the GPU without a restart | Not possible |
+
+## Which Macs
+
+Only the MacBookPro16,1 with Windows 11. The loader compares the ID of the Intel GPU (8086:3E9B,
+subsystem 106B:019C) and leaves the screen alone if it is another one. Whether another model has the
+same ID is not known, so please do not try it elsewhere: the panel description inside is made for this
+screen. The setup program and the setup scripts also check the model name.
+
+Tested with the Radeon Pro 5500M and Intel driver 31.0.101.2141.
+
+## The easy way: the setup program
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/setup-dark.png">
+  <img src="docs/setup-light.png" width="700" alt="First page of the setup program, with its nine steps in a list on the left">
+</picture>
+
+Download `gmux-win-setup.exe` from [Releases](../../releases). It guides you through everything: it checks
+the Mac, helps you to make the partition or to use a USB stick, waits for the Intel driver, and moves the
+screen only when the driver works. Unless you confirm that you can see the screen, it restarts the Mac
+after five minutes. You can go back to look at finished steps, and it can remove everything again. You
+need no other tools.
+
+On the author's Mac, which was set up by hand before, the program ran without a problem. **A complete
+first setup with it has only been tested with a pretend Mac so far.**
+
+It is not signed, so Windows warns about an unknown publisher. If you do not want to trust a file from
+the internet with administrator rights, build it yourself (below).
+`gmux-win-setup-preview.exe` shows the same pages with a pretend Mac and changes nothing.
+
+## Before you start
+
+- In macOS Recovery, Startup Security Utility: "No Security", and for a USB stick also "Allow booting
+  from external or removable media". The loader is not signed by Apple or Microsoft. **This lowers the
+  protection of the whole Mac.**
+- Turn off Fast Startup and automatic hibernation; the setup program offers it. After hibernation the
+  Mac may wake up without the loader, while Windows still expects the Intel GPU. You could lose unsaved
+  work.
+
+## Build
+
+You need Visual Studio Build Tools (C++, x64) and the Windows Driver Kit, which has Microsoft's ACPI
+compiler. The kit is used only to build. The order matters: the setup program contains the results of the
+other two.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\loader\build.ps1
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+powershell -ExecutionPolicy Bypass -File .\setup\build.ps1
+```
+
+All three run their tests against a simulated Mac and install nothing. The results are in `out`.
+
+## By hand
+
+There are two loaders. **Start with `gpuselect.efi`.** It makes the Intel GPU visible and leaves the screen
+on AMD, so that you can install the Intel driver. With `gpuselect-intel.efi` and no driver the screen
+stays black.
+
+1. Make a place for the loader. Either a USB stick, formatted as FAT32, or a partition: in macOS Disk
+   Utility add one of 500 MB with the name `GPUINTEL` and the format "MS-DOS (FAT)".
+2. Copy the first loader there, in an administrator PowerShell. For a stick add `-Drive E`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\intelpart.ps1 on -Screen amd
+```
+
+3. Restart, hold Option, and pick "EFI Boot". **Do not hold Control while you pick**: that makes the
+   choice permanent.
+4. Install the [Intel driver](https://www.intel.com/content/www/us/en/download/776137/intel-7th-10th-gen-processor-graphics-windows.html),
+   and look in Device Manager whether the Intel GPU works without an error.
+5. Copy the second loader, and prepare a restart in case the screen stays black:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\inteltest.ps1 arm -Seconds 300
+powershell -ExecutionPolicy Bypass -File .\intelpart.ps1 on
+```
+
+6. Restart and pick "EFI Boot" again. The screen is dark until the sign-in screen; the Windows logo is
+   not seen. If you can see it, stop the restart with `shutdown /a`.
+7. For the brightness keys:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\panelsetup.ps1 on
+```
+
+That copies two programs to `C:\Program Files\gmux-win` and makes a task that starts `panelwatch.exe`
+at sign-in. In a start on AMD the program ends by itself. `out\panel.exe status` shows who has the
+screen.
+
+## If the screen stays black
+
+Wait five minutes, then hold the power button for 10 seconds, take the stick out, and turn the Mac on
+without holding a key. It starts on AMD. If you made the loader the default with Control, hold Option
+and pick Windows.
+
+`inteltest.ps1 disarm` removes what `arm` has prepared. `sleeptest.ps1` tries one sleep and restarts the
+Mac if nobody can see the screen afterwards.
+
+## Remove it
+
+"Remove everything" in the setup program, or by hand (for a stick with `-Drive E`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\panelsetup.ps1 off
+powershell -ExecutionPolicy Bypass -File .\intelpart.ps1 off
+```
+
+Then delete the partition `GPUINTEL` in Disk Utility.
+
+## Tell us how it went
+
+Please open an issue with the "Test report" form, also if everything worked. Most useful now: long
+sleep, the lid, external screens, other AMD GPUs of this model, and battery life with video.
+
+## How it works
+
+1. It tells the firmware that macOS is starting, as Linux does, so the Intel GPU stays on.
+2. It fills in the panel description (VBT) that the firmware leaves blank for the Intel driver.
+3. It gives the port of the panel 4 lanes, puts a boot picture in the Intel GPU's memory, and moves the
+   panel with the gmux. Windows accepts a built-in screen only on the GPU that has the boot picture.
+4. It adds an ACPI table for this one start. The table moves the panel back to Intel after sleep, and
+   gives `panelwatch.exe` a way to set the brightness.
+
+All of this is in memory, and gone after a restart. The loader writes no firmware variables. It saves
+one file next to itself, `GPUREPORT.BIN`, with the state of the graphics hardware.
+[docs/NOTES.md](docs/NOTES.md) has the measurements and the details.
+
+| Path | What it is |
+|---|---|
+| `setup/` | The setup program (C#, compiled with the compiler that is part of Windows) |
+| `loader/` | The EFI loader, its ACPI table and their tests |
+| `app/` | `panel.exe`, `panelwatch.exe`, and small programs that show the state |
+| `panelsetup.ps1`, `intelpart.ps1` | Set up the brightness keys and the partition |
+| `inteltest.ps1`, `sleeptest.ps1`, `batterylog.ps1` | For testing |
+| `amdsleep.ps1` | Turns AMD's `EnableUlps` on or off; no effect was shown, not needed |
+| `driver/` | An older idea, a kernel driver for test mode. **Not needed.** `gmuxctl` never ran on a real Mac |
+
+## License
+
+GPL-2.0-only, see [LICENSE](LICENSE). No warranty.
+
+- The registers of the gmux and the order of the steps come from Linux's
+  [apple-gmux](https://github.com/torvalds/linux/blob/master/drivers/platform/x86/apple-gmux.c), and the
+  call to Apple's firmware from its
+  [EFI stub](https://github.com/torvalds/linux/blob/master/drivers/firmware/efi/libstub/x86-stub.c).
+  Both are GPL-2.0-only.
+- `loader/panel/addw1.vbt` is the VBT of a System76 laptop from
+  [coreboot](https://github.com/coreboot/coreboot/tree/main/src/mainboard/system76/addw1/variants/addw1).
+  It carries an Intel copyright line and is not covered by this license. coreboot's
+  [README](https://github.com/coreboot/coreboot/blob/main/README.md) treats such files as configuration
+  data in the public domain.
+- The [t2linux wiki](https://wiki.t2linux.org/) helped a lot.
+
+Not connected with Apple, AMD, Intel or Microsoft.

@@ -1,0 +1,61 @@
+; gmuxro: read-only driver for the T2 Mac graphics mux.
+; Replaces Apple's null driver on ACPI\APP000B, which only names the device.
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %Provider%
+CatalogFile = gmuxro.cat
+DriverVer   = 12/23/2026,0.1.0.0
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%
+
+[SourceDisksFiles]
+gmuxro.sys = 1
+
+[Manufacturer]
+%Provider% = Standard,NTamd64.10.0...16299
+
+[Standard.NTamd64.10.0...16299]
+%DeviceDesc% = GmuxRo_Install, ACPI\APP000B
+
+[GmuxRo_Install.NT]
+CopyFiles = GmuxRo_Files
+
+[GmuxRo_Files]
+gmuxro.sys
+
+; Only SYSTEM and administrators may open the device.
+[GmuxRo_Install.NT.HW]
+AddReg = GmuxRo_Security
+
+[GmuxRo_Security]
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GA;;;BA)"
+
+[GmuxRo_Install.NT.Services]
+AddService = gmuxro, 0x00000002, GmuxRo_Service
+
+[GmuxRo_Service]
+DisplayName   = %ServiceDesc%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %13%\gmuxro.sys
+
+[GmuxRo_Install.NT.Wdf]
+KmdfService = gmuxro, GmuxRo_Wdf
+
+[GmuxRo_Wdf]
+KmdfLibraryVersion = 1.15
+
+[Strings]
+Provider    = "gmux-win (test build)"
+DiskName    = "gmuxro installation disk"
+DeviceDesc  = "Graphics mux (read-only)"
+ServiceDesc = "Graphics mux read-only driver"

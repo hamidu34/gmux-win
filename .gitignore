@@ -1,0 +1,4 @@
+# Everything that is built, and every report from a real Mac.
+out/
+*.etl
+*.BIN
