@@ -177,6 +177,26 @@ GPL-2.0-only, see [LICENSE](LICENSE). No warranty.
   It carries an Intel copyright line and is not covered by this license. coreboot's
   [README](https://github.com/coreboot/coreboot/blob/main/README.md) treats such files as configuration
   data in the public domain.
-- The [t2linux wiki](https://wiki.t2linux.org/) helped a lot.
 
 Not connected with Apple, AMD, Intel or Microsoft.
+
+## Acknowledgements
+
+This project would not exist without the work of these people and projects. Thank you!
+
+- **[apple-gmux](https://github.com/torvalds/linux/blob/master/drivers/platform/x86/apple-gmux.c) in Linux**:
+  Seth Forshee (Canonical), Andreas Heider, Lukas Wunner and Orlando Chamberlain. What we know about the
+  gmux and its registers comes from this driver. Orlando Chamberlain added the support for T2 Macs.
+- **Apple's `set_os` call**, which keeps the Intel GPU visible: Andreas Heider, who discovered it according
+  to [apple_set_os.efi](https://github.com/0xbb/apple_set_os.efi), and Aditya Garg, who brought it to
+  Linux's [EFI stub](https://github.com/torvalds/linux/blob/master/drivers/firmware/efi/libstub/x86-stub.c)
+  for Intel Macs with two GPUs.
+- **[t2linux](https://t2linux.org/)**: the [wiki](https://wiki.t2linux.org/) about these Macs, and the
+  [patches](https://github.com/t2linux/linux-t2-patches). Orlando Chamberlain's 4 lane patch for the
+  MacBookPro15,1 showed us what this panel needs too.
+- **[System76](https://system76.com/) and [coreboot](https://www.coreboot.org/)**: Tim Crawford added the
+  Adder Workstation, whose VBT was the starting point for our panel description.
+- **[i915](https://github.com/torvalds/linux/tree/master/drivers/gpu/drm/i915)**, Linux's Intel graphics
+  driver, by Intel and many others: the names of the display registers and the layout of the VBT.
+
+They did not take part in this project and are not responsible for it.
