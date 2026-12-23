@@ -52,7 +52,6 @@ first setup with it has only been tested with a pretend Mac so far.**
 
 It is not signed, so Windows warns about an unknown publisher. If you do not want to trust a file from
 the internet with administrator rights, build it yourself (below).
-`gmux-win-setup-preview.exe` shows the same pages with a pretend Mac and changes nothing.
 
 ## Before you start
 
@@ -75,7 +74,9 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 powershell -ExecutionPolicy Bypass -File .\setup\build.ps1
 ```
 
-All three run their tests against a simulated Mac and install nothing. The results are in `out`.
+All three run their tests against a simulated Mac and install nothing. The results are in `out`. For work on
+the setup program there is also `gmux-win-setup-preview.exe`: the same pages with a pretend Mac. It changes
+nothing and needs no administrator rights.
 
 ## By hand
 
