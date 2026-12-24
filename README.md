@@ -15,12 +15,13 @@ is changed for good: a normal start is on AMD as before.
 | On a start on Intel | State |
 |---|---|
 | Built-in screen at 3072x1920, 60 Hz | Works |
+| Changing the resolution | Works; six sizes from 2560x1600 to 1024x768 were tried. 60 Hz only |
 | Video, scrolling, a game that runs on AMD | Works |
 | Brightness keys | Work, with `panelwatch.exe` |
 | Sleep and wake | Works; one sleep of about a minute was tried |
 | AMD GPU goes to sleep by itself when nothing uses it | Works |
 | Long sleep, closing the lid | Not tested |
-| **Hibernation** | **Not tested; avoid it, see below** |
+| **Hibernation** | **Worked once, with the loader picked again at power-on; better avoid it, see below** |
 | External screens (they are wired to AMD) | Not tested |
 | Longer battery life | Not shown: at rest a start on Intel used about as much as a start on AMD |
 | Changing the GPU without a restart | Not possible |
@@ -58,9 +59,10 @@ the internet with administrator rights, build it yourself (below).
 - In macOS Recovery, Startup Security Utility: "No Security", and for a USB stick also "Allow booting
   from external or removable media". The loader is not signed by Apple or Microsoft. **This lowers the
   protection of the whole Mac.**
-- Turn off Fast Startup and automatic hibernation; the setup program offers it. After hibernation the
-  Mac may wake up without the loader, while Windows still expects the Intel GPU. You could lose unsaved
-  work.
+- Turn off Fast Startup and automatic hibernation; the setup program offers it. If the Mac hibernates in
+  a start on Intel, pick "EFI Boot" again when you turn it on; that worked in the one case we tried.
+  Without the loader, Windows would still expect the Intel GPU. That is not tested, and you could lose
+  unsaved work.
 
 ## Build
 
