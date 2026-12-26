@@ -125,6 +125,8 @@ screen's command prompt.
 
 - The loader's check of the model is the ID of the Intel GPU. It does not read the model name.
 - After hibernation the loader may be missing, while Windows expects the Intel GPU.
+- Safe Mode has no picture in a start on Intel. The loader does not turn the panel on, only the Intel driver
+  does, and Safe Mode does not load it.
 - A macOS upgrade can reset the default that was chosen with Control in Apple's menu.
 - The Windows installer fails if there are two partitions of the type "EFI system"
   ([t2linux](https://wiki.t2linux.org/guides/windows)). Disk Utility's "MS-DOS (FAT)" makes an ordinary one.

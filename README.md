@@ -18,10 +18,11 @@ is changed for good: a normal start is on AMD as before.
 | Changing the resolution | Works; six sizes from 2560x1600 to 1024x768 were tried. 60 Hz only |
 | Video, scrolling, a game that runs on AMD | Works |
 | Brightness keys | Work, with `panelwatch.exe` |
-| Sleep and wake | Works; one sleep of about a minute was tried |
+| Sleep and wake | Works; 7 sleeps in one start, the longest about 1 hour 40 minutes |
 | AMD GPU goes to sleep by itself when nothing uses it | Works |
-| Long sleep, closing the lid | Not tested |
-| **Hibernation** | **Worked once, with the loader picked again at power-on; better avoid it, see below** |
+| Closing the lid | Not tested |
+| Hibernation | Worked 4 out of 4 times, each time through the loader again; see [Before you start](#before-you-start) |
+| **Safe Mode** | **No picture. Use a start on AMD, see [Safe Mode](#safe-mode)** |
 | External screens (they are wired to AMD) | Not tested |
 | Longer battery life | Not shown: at rest a start on Intel used about as much as a start on AMD |
 | Changing the GPU without a restart | Not possible |
@@ -33,7 +34,8 @@ subsystem 106B:019C) and leaves the screen alone if it is another one. Whether a
 same ID is not known, so please do not try it elsewhere: the panel description inside is made for this
 screen. The setup program and the setup scripts also check the model name.
 
-Tested with the Radeon Pro 5500M and Intel driver 31.0.101.2141.
+Tested with the Radeon Pro 5500M, Intel driver 31.0.101.2141 and AMD driver 24.10.1. AMD 26.12.1 works in
+first starts too; sleep and games are not tested with it yet.
 
 ## The easy way: the setup program
 
@@ -60,7 +62,7 @@ the internet with administrator rights, build it yourself (below).
   from external or removable media". The loader is not signed by Apple or Microsoft. **This lowers the
   protection of the whole Mac.**
 - Turn off Fast Startup and automatic hibernation; the setup program offers it. If the Mac hibernates in
-  a start on Intel, pick "EFI Boot" again when you turn it on; that worked in the one case we tried.
+  a start on Intel, pick "EFI Boot" again when you turn it on; that worked all 4 times on the author's Mac.
   Without the loader, Windows would still expect the Intel GPU. That is not tested, and you could lose
   unsaved work.
 
@@ -126,6 +128,27 @@ and pick Windows.
 `inteltest.ps1 disarm` removes what `arm` has prepared. `sleeptest.ps1` tries one sleep and restarts the
 Mac if nobody can see the screen afterwards.
 
+## Safe Mode
+
+In a start on Intel, Safe Mode has no picture: only the Intel driver turns the panel on, and Safe Mode does
+not load it. Hold Option at power-on and pick Windows, so that you are on AMD.
+
+We expect the same in Windows' recovery screen, after the Intel driver was removed, and in parts of a big
+Windows update. That is not tested, so better do these in a start on AMD too.
+
+## Updating the AMD driver
+
+gmux-win does not need a newer AMD driver. If you want one, look at
+[Project Falcon](https://github.com/icywire/project-falcon): it adapts AMD's current drivers to Macs with
+Navi, Polaris or Vega cards. With two of its files (the `.inf` and `amdgcf.dat`) in AMD's own package, AMD
+26.12.1 (32.0.21045.35002) runs on the author's Mac, and both GPUs work in a start on Intel.
+
+- Do it in a start on AMD, because it goes through Safe Mode.
+- Remove only the old AMD driver. The Intel driver has to stay, or a start on Intel stays black.
+- Project Falcon's install script adds the project's own certificate to the root certificates that Windows
+  trusts. We did not use the script: we installed the driver in Device Manager ("Have Disk"), with driver
+  signature enforcement turned off for that one start.
+
 ## Remove it
 
 "Remove everything" in the setup program, or by hand (for a stick with `-Drive E`):
@@ -139,8 +162,8 @@ Then delete the partition `GPUINTEL` in Disk Utility.
 
 ## Tell us how it went
 
-Please open an issue with the "Test report" form, also if everything worked. Most useful now: long
-sleep, the lid, external screens, other AMD GPUs of this model, and battery life with video.
+Please open an issue with the "Test report" form, also if everything worked. Most useful now: the lid,
+external screens, other AMD GPUs of this model, and battery life with video.
 
 ## How it works
 
@@ -200,5 +223,8 @@ This project would not exist without the work of these people and projects. Than
   Adder Workstation, whose VBT was the starting point for our panel description.
 - **[i915](https://github.com/torvalds/linux/tree/master/drivers/gpu/drm/i915)**, Linux's Intel graphics
   driver, by Intel and many others: the names of the display registers and the layout of the VBT.
+
+Thanks also to [icywire](https://github.com/icywire) for
+**[Project Falcon](https://github.com/icywire/project-falcon)**, which brought a current AMD driver to this Mac.
 
 They did not take part in this project and are not responsible for it.
